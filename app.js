@@ -75,8 +75,7 @@ function style(){
  text('Что обязательно во всех трёх вариантах?','Например, ванна для ребёнка и светлый пол. Сюда можно вставить ссылку на понравившийся интерьер.',true)
 }
 function money(){
- return fields('Бюджет, ₽~До 350 000 или пока не знаю|Когда нужен готовый ремонт?~К апрелю, сроки гибкие')+
- many('Что входит в бюджет?','Материалы|Работа|Сантехника|Техника|Мебель|Доставка и подъём|Дорога и проживание|Резерв 15%')+
+ return '<section>'+text('Бюджет, ₽','Например, 350 000').replace('<input ','<input inputmode="numeric" ')+'</section>'+
  text('Что уже куплено?','Если что-то есть, укажи модель или количество',true)+
  '<div class="box">Я предложу экономный, средний и дорогой варианты. Для каждого отдельно посчитаю материалы, мою работу, других мастеров и логистику. Резерв 15% покажу отдельной строкой и учту один раз.</div>'
 }
@@ -89,6 +88,7 @@ function optional(){
  '<small>Все вложения вместе — до 100 МБ. Крупное видео можно отправить отдельно.</small>'
 }
 function active(k){
+ if(k==='Что входит в бюджет?')return false
  if(k===bathKey)return bath()
  if(k===wcKey)return wc()
  if(k===waterKey)return plumbing()
@@ -115,7 +115,7 @@ function review(){
 }
 function line(k,v){return '<section><small>'+esc(k)+'</small>'+esc([v].flat().join(', '))+'</section>'}
 function render(){
- pages=[['Начало',intro],['О квартире',flat],['Что сделать',work],['Какой интерьер нравится',style],['Бюджет и сроки',money],['Фото и размеры',optional],['Проверка ответов',review]]
+ pages=[['Начало',intro],['О квартире',flat],['Что сделать',work],['Какой интерьер нравится',style],['Бюджет',money],['Фото и размеры',optional],['Проверка ответов',review]]
  $('menu').innerHTML='<button onclick="menu.close()">Закрыть ×</button>'+pages.map(([t],i)=>'<button onclick="go('+i+')">'+(i===page?'• ':'')+esc(t)+'</button>').join('')+'<hr><label class="pick">Открыть копию ZIP<input style="display:none" type="file" accept=".zip" onchange="restore(this.files[0])"></label><small>Очистка браузера удалит черновик. Скачай копию, чтобы продолжить на другом устройстве.</small><hr><a href="estimate.html">Расчёт сметы</a>'
  let [title,fn]=pages[page]
  $('root').innerHTML=page?`<div class="form"><div class="tag">${page===6?'Финал':page===5?'По желанию':'Шаг '+page+' из 4'}</div><div class="bar"><div style="width:${Math.min(100,page*25)}%"></div></div>
