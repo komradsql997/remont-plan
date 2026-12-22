@@ -1,0 +1,13 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Предварительная смета</title><link rel="stylesheet" href="style.css">
+<style>table{width:100%;border-collapse:collapse;min-width:660px;margin:26px 0}td,th{padding:10px 6px;border-bottom:1px solid #ccc;text-align:right}td:first-child,th:first-child{text-align:left;width:34%}td input{text-align:right}td:first-child input{text-align:left}tr:last-child{background:#e2ebdc;font-weight:bold}@media print{header,.nav,small{display:none}body{width:100%}input{padding:0;border:none}table{min-width:0}}</style>
+<header><a href="./">← К анкете</a><button onclick="print()">Печать / PDF</button></header>
+<h2>Предварительная смета</h2><p>Все суммы в рублях. После замеров на объекте стоимость может измениться.</p><small>Заполни суммы по категориям. Для отсутствующих расходов укажи 0. Данные остаются в текущем браузере.</small><input id="project" placeholder="Объект и дата расчёта"><div style="overflow:auto"><table><thead><tr><th>Расходы</th><th>Экономный</th><th>Средний</th><th>Дорогой</th></tr></thead><tbody id="rows"></tbody><tfoot id="total"></tfoot></table></div><textarea id="notes" placeholder="Какие материалы и работы входят в каждый вариант"></textarea>
+<script>
+let labels=['Материалы','Моя работа','Другие мастера','Доставка и подъём','Дорога и проживание','Другие расходы'],cols=[0,1,2],key='remont-price-v1',data=JSON.parse(localStorage.getItem(key)||'{}')
+rows.innerHTML=labels.map((t,i)=>'<tr><td>'+t+'</td>'+cols.map(j=>'<td><input aria-label="'+t+' '+(j+1)+'" type="number" step="0.01" min="0" placeholder="—" id="v'+i+j+'"></td>').join('')+'</tr>').join('')
+document.querySelectorAll('input,textarea').forEach(el=>{el.value=data[el.id]||'';el.oninput=()=>{data[el.id]=el.value;calc();localStorage.setItem(key,JSON.stringify(data))}})
+function calc(){
+ let sums=cols.map(j=>{let v=labels.map((t,i)=>data['v'+i+j]);return v.every(x=>x&&Number.isFinite(+x)&&+x>=0)?v.reduce((s,x)=>s+Math.round(+x*100),0):null})
+ total.innerHTML=['Подытог','Резерв 15%','Бюджет с резервом'].map((t,i)=>'<tr><th>'+t+'</th>'+sums.map(x=>'<td>'+(x===null?'—':([x,Math.round(x*.15),x+Math.round(x*.15)][i]/100).toLocaleString('ru-RU')+' ₽')+'</td>').join('')+'</tr>').join('')
+}calc()
+</script></html>
